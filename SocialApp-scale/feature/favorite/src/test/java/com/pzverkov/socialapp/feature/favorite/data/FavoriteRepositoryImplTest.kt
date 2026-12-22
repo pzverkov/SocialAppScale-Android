@@ -3,7 +3,10 @@ package com.pzverkov.socialapp.feature.favorite.data
 import app.cash.turbine.test
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -64,6 +67,13 @@ class FavoriteRepositoryImplTest {
     }
 
     @Test
+    fun `two concurrent toggles cancel each other out`() = runTest {
+        List(2) { launch { repository.toggleFavorite(1) } }.joinAll()
+
+        assertFalse(repository.isFavorite(1))
+    }
+
+    @Test
     fun `observeFavoriteIds updates after toggle`() = runTest {
         repository.observeFavoriteIds().test {
             assertEquals(emptySet<Int>(), awaitItem())
@@ -92,6 +102,8 @@ private class FakeFavoriteDao : FavoriteDao {
     }
 
     override suspend fun isFavorite(itemId: Int): Boolean {
-        return itemId in favorites.value
+        val found = itemId in favorites.value
+        yield() // a real query suspends between the read and the caller's write
+        return found
     }
 }
