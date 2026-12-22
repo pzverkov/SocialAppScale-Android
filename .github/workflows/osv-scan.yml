@@ -1,0 +1,27 @@
+name: OSV scan
+
+# Checks the pinned dependency lists (gradle/verification-metadata.xml in each variant) against the
+# OSV database. Not part of the required gate: a new advisory should open an alert, not block an
+# unrelated merge.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 5 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+    with:
+      scan-args: |-
+        --recursive
+        ./

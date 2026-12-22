@@ -1,19 +1,32 @@
 # Gradle updates are grouped by version family, not as one batch. Each family moves in lockstep
 # (compileSdk with AGP and AndroidX, Metro with Kotlin and KSP, Hilt with its compiler), so a
 # red family must not block the others from landing.
+# Patch releases are ignored (x.y.z to x.y.z+1): they churn and carry nothing we need.
+# Security updates arrive as their own PRs and are not affected by these rules.
+# A new release waits 7 days before it gets a PR.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
     groups:
       actions:
         patterns: ['*']
   - package-ecosystem: gradle
     directory: /SocialApp-scale
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
     groups:
       androidx:
         patterns: ['androidx.*']
@@ -28,7 +41,12 @@ updates:
   - package-ecosystem: gradle
     directory: /SocialApp-basic
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
     groups:
       androidx:
         patterns: ['androidx.*']

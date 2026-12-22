@@ -43,12 +43,12 @@ cd SocialApp-scale && node mock-server/server.js   # emulator reaches it at http
 
 ```
 SocialApp/
-  gradle/libs.versions.toml   # shared dependency and plugin versions for both variants
+  gradle/libs.versions.toml   # dependency and plugin versions for SocialApp-basic
   SocialApp-basic/            # standalone Gradle build
   SocialApp-scale/            # standalone Gradle build
 ```
 
-Plugin and dependency versions live in the single shared catalog at `gradle/libs.versions.toml`; both variants import it, so a bump applies to both at once. Everything else (wrapper, build scripts, app code) is per-variant.
+Each variant owns its version catalog: `SocialApp-basic` imports `gradle/libs.versions.toml`, `SocialApp-scale` keeps `SocialApp-scale/gradle/libs.versions.toml`. Everything else (wrapper, build scripts, app code) is per-variant.
 
 ## More
 
