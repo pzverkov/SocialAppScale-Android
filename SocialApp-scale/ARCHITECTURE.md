@@ -162,6 +162,8 @@ The app registers both `socialapp://` (custom scheme, works immediately) and `ht
 
 ## At Scale
 
+The staged plan for 1M, 5M and 10M+ users lives in [docs/SCALING.md](docs/SCALING.md). The items below are the code-level changes it draws on.
+
 - **DI-aggregated navigation.** Features currently expose `NavGraphBuilder` extensions that `:app` calls explicitly. The next step contributes each feature's nav registration into a Metro multibinding (`@ContributesIntoSet`) so `:app` iterates the set and names no feature at all; deferred for now because wiring inter-feature navigation callbacks through a pure multibinding is awkward.
 - **`:feature:*:api` / `:impl` split** so `:app` depends only on the api/nav surface and feature implementations aggregate at runtime. Worth it once `:app` build times bite.
 - **State persistence** for ephemeral list state (search query, filter, grid mode), which is currently lost on process death. The ViewModels resolve through the metrox factory, which builds them from a plain `Provider` map with no `SavedStateHandle` plumbing; threading `SavedStateHandle` through that factory is the prerequisite, then the Store persists and restores screen state.
