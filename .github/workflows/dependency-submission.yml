@@ -31,6 +31,8 @@ jobs:
         with:
           build-root-directory: ${{ matrix.project }}
           dependency-graph: generate-and-upload
+          # A library module resolved on its own can pick older versions than the APK gets.
+          dependency-graph-include-projects: ':app'
           dependency-graph-include-configurations: releaseRuntimeClasspath
           # The reporting plugin is not in the checksum file.
           additional-arguments: --dependency-verification=lenient
