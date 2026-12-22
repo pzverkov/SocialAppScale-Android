@@ -1,6 +1,6 @@
 # Contributing
 
-This repository hosts two variants of the same app. Both are standalone Gradle builds that share one dependency catalog.
+This repository hosts two variants of the same app. Both are standalone Gradle builds with their own dependency catalogs.
 
 ## Prerequisites
 
@@ -34,11 +34,11 @@ Instrumentation tests need a device or emulator:
 
 ## Continuous integration
 
-GitHub Actions runs the same gates (`lintDebug`, `testDebugUnitTest`, `koverVerify`, `assembleDebug`) on every pull request and on `main`. The workflows are path-filtered per variant, so a change touching only one project (or only docs) builds only what it affects. The shared catalog (`gradle/**`) triggers both. A green checkmark on the PR means the gates passed.
+GitHub Actions runs the same gates (`lintDebug`, `testDebugUnitTest`, `koverVerify`, `assembleDebug`) on every pull request and on `main`. The workflows are path-filtered per variant, so a change touching only one project (or only docs) builds only what it affects. A change to the root catalog (`gradle/**`) triggers `SocialApp-basic`. A green checkmark on the PR means the gates passed.
 
 ## Dependency versions
 
-Plugin and library versions live in the shared catalog at `gradle/libs.versions.toml` and apply to both variants. Bump them there, then confirm both variants still build and pass the gates.
+Plugin and library versions live in `gradle/libs.versions.toml` (`SocialApp-basic`) and `SocialApp-scale/gradle/libs.versions.toml` (`SocialApp-scale`). Bump them in the catalog of the variant you change, then confirm that variant builds and passes the gates.
 
 ## Dependency checksums
 
