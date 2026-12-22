@@ -135,6 +135,10 @@ android {
     }
 }
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     // Compose
     val composeBom = platform(libs.androidx.compose.bom)

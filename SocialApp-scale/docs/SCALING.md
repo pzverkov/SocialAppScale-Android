@@ -106,7 +106,7 @@ Reserve a fixed share of each cycle (suggested: 20%) for this work. Attach each 
 | Pagination | Next list or search feature | New `/v1` paged endpoint, Paging source behind a flag, ramp, remove `getItems()` | No full-catalog fetch in production |
 | Offline-first | Favorites or detail work | Item table, repository reads Room and refreshes, ramp, remove in-memory cache | Airplane-mode test passes in CI |
 | Observability | First store release | SDK behind `CrashReporter`, mapping upload, dashboards, alerts | A forced crash shows up with its breadcrumbs |
-| Favorites sync | Accounts | Export Room schema, add sync fields with a migration test, sync behind a flag | Reinstall restores favorites |
+| Favorites sync | Accounts | Add sync fields with a Room migration test, sync behind a flag | Reinstall restores favorites |
 | Module split | A feature owned by a second team | Extract `:api`, move callers, hide `:impl` | The build rule rejects a dependency on another `:impl` |
 
 ## How a team uses this
