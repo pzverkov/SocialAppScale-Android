@@ -10,7 +10,7 @@ How a team would take SocialApp-scale from a reference app to a product with 1M,
 |---|---|---|
 | Item list | `SocialAppApi.getItems()` returns the whole catalog | Payload, memory and backend cost grow with the catalog |
 | Cache | In-memory list in `ItemRepositoryImpl` | Every cold start hits the backend; no offline use |
-| Network | One OkHttp client with connect and read timeouts | No call deadline, retry policy or HTTP cache |
+| Network | One OkHttp client with connect, read and call timeouts | No retry policy or HTTP cache |
 | Screen state | Lives in the ViewModel only | Process death loses the query and filters |
 | Local data | Room, favorites only, on one device | Favorites do not follow the user |
 | Telemetry | `CrashReporter` writes to Logcat | Nobody sees field failures |
@@ -64,7 +64,7 @@ What breaks first: you cannot tell what is broken. One bad release reaches every
 - Staged rollout at 1, 5, 20, 50, 100 percent with a written halt rule at each step.
 - Cursor pagination in the contract and Paging 3 in the list.
 - Room as the source of truth for items, refreshed in the background (show cached data first, then refresh).
-- Call timeout, retry with backoff and jitter for reads only. Writes need an idempotency key first.
+- Retry with backoff and jitter for reads only. Writes need an idempotency key first.
 - Screen state through `SavedStateHandle`.
 
 Done when: a killed process restores the search, airplane mode shows the last list, a bad release halts at 5% and a flag disables the new feature without a release.
