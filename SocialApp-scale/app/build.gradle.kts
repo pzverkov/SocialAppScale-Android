@@ -124,6 +124,12 @@ android {
 }
 
 dependencies {
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("GHSA-xxph-c9ww-hj94 in the transitive 32.0.0 that ships in the APK")
+        }
+    }
+
     // Modules
     implementation(project(":core:model"))
     implementation(project(":core:domain"))
