@@ -29,7 +29,7 @@ cd SocialApp-scale          # or SocialApp-basic
 ./gradlew :app:assembleDebug
 ```
 
-Requirements: an Android SDK (`compileSdk 36`) and JDK 17. The Gradle daemon is pinned to a JDK 17 toolchain and auto-provisions it via the foojay resolver, so a matching `JAVA_HOME` is not required.
+Requirements: an Android SDK (`compileSdk 37.2`) and JDK 17. The Gradle daemon is pinned to a JDK 17 toolchain and auto-provisions it via the foojay resolver, so a matching `JAVA_HOME` is not required.
 
 The build cache, configuration cache, and parallel execution are on by default (`gradle.properties`), so repeat builds reuse task outputs and rebuild only what changed.
 
