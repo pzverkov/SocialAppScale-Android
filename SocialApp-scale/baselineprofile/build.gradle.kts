@@ -10,7 +10,7 @@ plugins {
 
 android {
     namespace = "com.pzverkov.socialapp.baselineprofile"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -29,7 +29,7 @@ android {
 
     // A managed virtual device lets CI generate the profile with no physical hardware. The ATD
     // (Automated Test Device) image is headless and stripped down, so it runs faster and lighter
-    // in CI than a full emulator; API 36 matches the app's compileSdk/targetSdk.
+    // in CI than a full emulator; API 36 matches the app's targetSdk.
     testOptions.managedDevices.allDevices {
         create<ManagedVirtualDevice>("pixel6Api36") {
             device = "Pixel 6"

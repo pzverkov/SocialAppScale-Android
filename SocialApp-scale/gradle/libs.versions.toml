@@ -1,19 +1,18 @@
 [versions]
-agp = "9.2.1"
-# Kotlin stays on 2.3.20: Kotlin 2.4.0 needs Metro 1.x (which requires 2.4.0+) AND a KSP build
-# for 2.4, but KSP tops out at 2.3.9 and Room compiles via KSP in :feature:favorite. Revisit the
-# Kotlin 2.4 + Metro 1.x bump once KSP ships a 2.4-compatible release.
-kotlin = "2.3.20"
-ksp = "2.3.9"
-hilt = "2.60.1"
-hiltNavigationCompose = "1.3.0"
-# Metro DI is used by SocialApp-scale only; 0.11.4 is the latest line supporting Kotlin 2.3.20.
-metro = "0.11.4"
+agp = "9.5.3"
+# Kotlin stays below the newest version CodeQL can analyze (2.5.0 would stop the code scan).
+# Coil 3.7.0 ships the Kotlin 2.5 standard library, so it waits too.
+kotlin = "2.4.21"
+ksp = "2.3.16"
+hilt = "2.61"
+hiltNavigationCompose = "1.4.0"
+# Metro DI is used by SocialApp-scale only.
+metro = "1.6.1"
 coreKtx = "1.19.0"
 activityCompose = "1.13.0"
 lifecycle = "2.10.0"
-composeBom = "2026.05.01"
-navigation = "2.9.8"
+composeBom = "2026.12.00"
+navigation = "2.10.2"
 coil = "3.6.3"
 retrofit = "3.0.0"
 okhttp = "5.5.1"
