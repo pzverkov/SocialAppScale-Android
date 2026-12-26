@@ -5,7 +5,7 @@ This repository hosts two variants of the same app. Both are standalone Gradle b
 ## Prerequisites
 
 - Android SDK with `compileSdk 36`
-- JDK 17 (the Gradle daemon pins and auto-provisions it; a matching `JAVA_HOME` is not required)
+- JDK 17 (the Gradle daemon pins and auto-provisions it; a matching `JAVA_HOME` is not required). JDK 17 is the baseline for both variants: a dependency that needs a newer JDK waits unless it closes a security issue.
 
 ## Working on a variant
 

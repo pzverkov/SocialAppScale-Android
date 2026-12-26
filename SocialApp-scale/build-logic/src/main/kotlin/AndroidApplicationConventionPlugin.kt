@@ -23,7 +23,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         extensions.configure<ApplicationExtension> {
             // compileSdk runs ahead of targetSdk: it lets newer-API libraries (androidx.core 1.19+)
             // compile, while targetSdk 36 keeps runtime behavior unchanged.
-            compileSdk = 37
+            compileSdk { version = release(37) { minorApiLevel = 2 } }
             defaultConfig {
                 minSdk = 26
                 targetSdk = 36

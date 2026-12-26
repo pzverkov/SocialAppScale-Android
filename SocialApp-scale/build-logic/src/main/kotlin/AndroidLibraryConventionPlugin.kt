@@ -19,7 +19,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
         extensions.configure<LibraryExtension> {
             // compileSdk ahead of targetSdk so newer-API libraries (androidx.core 1.19+) compile.
-            compileSdk = 37
+            compileSdk { version = release(37) { minorApiLevel = 2 } }
             defaultConfig {
                 minSdk = 26
             }
