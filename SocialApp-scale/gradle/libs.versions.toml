@@ -1,7 +1,8 @@
 [versions]
 agp = "9.5.3"
-# Kotlin, KSP, Metro and Coil move together: each release is built against one Kotlin version.
-kotlin = "2.5.0"
+# Kotlin stays below the newest version CodeQL can analyze (2.5.0 would stop the code scan).
+# Coil 3.7.0 ships the Kotlin 2.5 standard library, so it waits too.
+kotlin = "2.4.21"
 ksp = "2.3.16"
 hilt = "2.61"
 hiltNavigationCompose = "1.4.0"
@@ -12,7 +13,7 @@ activityCompose = "1.13.0"
 lifecycle = "2.10.0"
 composeBom = "2026.12.00"
 navigation = "2.10.2"
-coil = "3.7.0"
+coil = "3.6.3"
 retrofit = "3.0.0"
 okhttp = "5.5.1"
 kotlinxSerializationJson = "1.13.0"

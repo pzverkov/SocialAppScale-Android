@@ -1,7 +1,8 @@
 [versions]
 agp = "9.5.3"
-# Kotlin stays on 2.3.20 here: Hilt 2.61 reads class metadata only up to Kotlin 2.4 (google/dagger#5415).
-kotlin = "2.3.20"
+# Kotlin stays on 2.4: Hilt 2.61 reads class metadata only up to 2.4 (google/dagger#5415)
+# and CodeQL does not analyze 2.5.0.
+kotlin = "2.4.21"
 ksp = "2.3.16"
 hilt = "2.61"
 hiltNavigationCompose = "1.4.0"
