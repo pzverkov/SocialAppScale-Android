@@ -72,6 +72,7 @@ import com.pzverkov.socialapp.core.ui.components.EmptyState
 import com.pzverkov.socialapp.core.ui.components.ErrorState
 import com.pzverkov.socialapp.core.ui.components.ItemImage
 import com.pzverkov.socialapp.core.ui.components.LoadingIndicator
+import com.pzverkov.socialapp.core.ui.components.OfflineNotice
 import com.pzverkov.socialapp.core.ui.theme.Accent
 import com.pzverkov.socialapp.core.ui.theme.Dimens
 import com.pzverkov.socialapp.core.ui.theme.GradientBottom
@@ -109,6 +110,7 @@ fun ItemListScreen(
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val gridColumns by viewModel.gridColumns.collectAsStateWithLifecycle()
     val activeFilter by viewModel.activeFilter.collectAsStateWithLifecycle()
+    val offline by viewModel.offline.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val context = LocalContext.current
 
@@ -142,6 +144,7 @@ fun ItemListScreen(
                     activeFilter = activeFilter,
                     onFilterChanged = viewModel::onFilterChanged,
                 )
+                if (offline) OfflineNotice(onRetry = viewModel::refresh)
             }
         },
     ) { padding ->

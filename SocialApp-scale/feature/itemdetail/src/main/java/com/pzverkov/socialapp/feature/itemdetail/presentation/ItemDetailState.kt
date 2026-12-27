@@ -10,6 +10,8 @@ sealed interface ItemDetailState {
         // and the device supports on-device image description; null falls back to the item title.
         val imageContentDescription: String? = null,
         val canDescribeImage: Boolean = false,
+        // True when the item comes from data saved by an earlier run.
+        val offline: Boolean = false,
     ) : ItemDetailState
     data class Error(val errorType: com.pzverkov.socialapp.core.model.ErrorType) : ItemDetailState
 }

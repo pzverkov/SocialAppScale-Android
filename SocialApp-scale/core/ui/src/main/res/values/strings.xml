@@ -8,4 +8,5 @@
     <string name="share">Share</string>
     <string name="add_to_favorites">Add to favorites</string>
     <string name="remove_from_favorites">Remove from favorites</string>
+    <string name="offline_notice">Showing saved items. Prices may be out of date.</string>
 </resources>

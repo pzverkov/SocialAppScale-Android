@@ -66,6 +66,7 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import com.pzverkov.socialapp.core.ui.components.ErrorState
 import com.pzverkov.socialapp.core.ui.components.ItemImage
 import com.pzverkov.socialapp.core.ui.components.LoadingIndicator
+import com.pzverkov.socialapp.core.ui.components.OfflineNotice
 import com.pzverkov.socialapp.core.ui.loadBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -166,6 +167,7 @@ private fun ItemDetailContent(
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
         ) {
+            if (state.offline) OfflineNotice()
             Box {
                 ItemImage(
                     imageUrl = item.imageUrl,

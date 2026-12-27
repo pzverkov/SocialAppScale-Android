@@ -22,6 +22,7 @@ import retrofit2.HttpException
 @Inject
 class ItemRepositoryImpl(
     private val api: SocialAppApi,
+    private val diskCache: ItemDiskCache,
 ) : ItemRepository {
 
     private val cacheMutex = Mutex()
@@ -34,9 +35,13 @@ class ItemRepositoryImpl(
             }
         }
 
-        return safeApiCall {
-            val items = api.getItems().map { it.toDomain() }
-            cacheMutex.withLock { cachedItems = items }
+        return safeApiCall(saved = { diskCache.read()?.map { it.toDomain() } }) {
+            val dtos = api.getItems()
+            val items = dtos.map { it.toDomain() }
+            cacheMutex.withLock {
+                cachedItems = items
+                diskCache.write(dtos)
+            }
             items
         }
     }
@@ -46,22 +51,29 @@ class ItemRepositoryImpl(
             cachedItems?.find { it.id == id }?.let { return NetworkResult.Success(it) }
         }
 
-        return safeApiCall {
+        return safeApiCall(saved = { diskCache.read()?.find { it.id == id }?.toDomain() }) {
             api.getItem(id).toDomain()
         }
     }
 
-    private suspend fun <T> safeApiCall(block: suspend () -> T): NetworkResult<T> {
+    // Saved data stays out of the memory cache, so the next call asks the network again.
+    private suspend fun <T> safeApiCall(saved: suspend () -> T?, block: suspend () -> T): NetworkResult<T> {
         return try {
             NetworkResult.Success(retryOnce(block))
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
-            NetworkResult.Error(ErrorType.NETWORK)
+            saved().asOffline(ErrorType.NETWORK)
+        } catch (e: HttpException) {
+            // A 4xx is an answer, for example "this item is gone". Only a failing server gets the copy.
+            if (e.code() >= 500) saved().asOffline(ErrorType.UNKNOWN) else NetworkResult.Error(ErrorType.UNKNOWN)
         } catch (e: Exception) {
             NetworkResult.Error(ErrorType.UNKNOWN)
         }
     }
+
+    private fun <T> T?.asOffline(error: ErrorType): NetworkResult<T> =
+        if (this == null) NetworkResult.Error(error) else NetworkResult.Success(this, offline = true)
 
     // Reads only: a second attempt must be safe to repeat. Timeouts fail straight away so the
     // wait stays within the client's call timeout. The random delay spreads out reconnects.

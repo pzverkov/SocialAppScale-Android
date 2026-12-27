@@ -57,6 +57,7 @@ Repository contracts live in `:core:domain`, so a feature's view model reads ano
 - Metro for dependency injection: compile-time graph, per-module `@Contributes*`
 - Retrofit + OkHttp + kotlinx.serialization for networking
 - Room for favorites
+- The last good item list saved to a file, shown with a notice when the backend does not answer
 - Coil for image loading
 - JUnit, Turbine, Compose UI tests; Kover for coverage gates; R8 for release
 

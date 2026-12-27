@@ -15,7 +15,7 @@ class FakeItemRepository : ItemRepository {
         val successResult = itemsResult
         if (successResult is NetworkResult.Success) {
             val found = successResult.data.find { it.id == id }
-            if (found != null) return NetworkResult.Success(found)
+            if (found != null) return NetworkResult.Success(found, successResult.offline)
         }
         return itemResult
     }

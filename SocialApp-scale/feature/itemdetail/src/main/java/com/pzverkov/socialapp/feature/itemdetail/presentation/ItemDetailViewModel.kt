@@ -66,7 +66,7 @@ class ItemDetailViewModel(
                     loadedItem = result.data
                     val isFavorite = favoriteRepository.isFavorite(itemId)
                     store.updateState {
-                        ItemDetailState.Loaded(result.data.toDetailUiModel(isFavorite))
+                        ItemDetailState.Loaded(result.data.toDetailUiModel(isFavorite), offline = result.offline)
                     }
                     resolveAiCapabilities()
                 }

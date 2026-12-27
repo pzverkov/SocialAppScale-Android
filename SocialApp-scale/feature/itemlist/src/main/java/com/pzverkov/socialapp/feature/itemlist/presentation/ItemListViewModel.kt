@@ -23,6 +23,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
@@ -46,6 +47,9 @@ class ItemListViewModel(
     val events: SharedFlow<ItemListEvent> = store.events
 
     private val loadedItems = MutableStateFlow<List<Item>>(emptyList())
+    // Kept apart from the screen state, so the notice also shows over the empty and search states.
+    private val _offline = MutableStateFlow(false)
+    val offline: StateFlow<Boolean> = _offline.asStateFlow()
     // Saved state, so the screen comes back as the user left it after the system kills the process.
     val searchQuery: StateFlow<String> = savedState.getStateFlow(QUERY, "")
     val gridColumns: StateFlow<Int> = savedState.getStateFlow(COLUMNS, 2)
@@ -60,16 +64,27 @@ class ItemListViewModel(
         store.updateState { ItemListState.Loading }
         viewModelScope.launch {
             when (val result = itemRepository.getItems()) {
-                is NetworkResult.Success -> {
-                    loadedItems.value = result.data
-                    if (result.data.isEmpty()) {
-                        store.updateState { ItemListState.Empty }
-                    }
-                }
+                is NetworkResult.Success -> show(result)
                 is NetworkResult.Error -> {
                     store.updateState { ItemListState.Error(result.type) }
                 }
             }
+        }
+    }
+
+    /** Asks the backend again without leaving the list: a failure keeps what is on screen. */
+    fun refresh() {
+        viewModelScope.launch {
+            val result = itemRepository.getItems(forceRefresh = true)
+            if (result is NetworkResult.Success) show(result)
+        }
+    }
+
+    private fun show(result: NetworkResult.Success<List<Item>>) {
+        _offline.value = result.offline
+        loadedItems.value = result.data
+        if (result.data.isEmpty()) {
+            store.updateState { ItemListState.Empty }
         }
     }
 

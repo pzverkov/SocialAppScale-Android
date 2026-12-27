@@ -105,6 +105,39 @@ class ItemListViewModelTest {
     }
 
     @Test
+    fun `saved items are marked until a refresh reaches the backend`() = runTest(testDispatcher) {
+        fakeRepository.itemsResult = NetworkResult.Success(sampleItems, offline = true)
+        val viewModel = createViewModel()
+        testScheduler.advanceUntilIdle()
+        assertTrue(viewModel.offline.value)
+
+        fakeRepository.itemsResult = NetworkResult.Success(sampleItems.take(1))
+        viewModel.refresh()
+        testScheduler.advanceUntilIdle()
+
+        assertFalse(viewModel.offline.value)
+        assertEquals(1, (viewModel.state.value as ItemListState.Loaded).items.size)
+    }
+
+    @Test
+    fun `a refresh that changes nothing or fails keeps the list on screen`() = runTest(testDispatcher) {
+        fakeRepository.itemsResult = NetworkResult.Success(sampleItems, offline = true)
+        val viewModel = createViewModel()
+        testScheduler.advanceUntilIdle()
+
+        viewModel.refresh()
+        testScheduler.advanceUntilIdle()
+        assertTrue(viewModel.state.value is ItemListState.Loaded)
+
+        fakeRepository.itemsResult = NetworkResult.Error(com.pzverkov.socialapp.core.model.ErrorType.NETWORK)
+        viewModel.refresh()
+        testScheduler.advanceUntilIdle()
+
+        assertTrue(viewModel.state.value is ItemListState.Loaded)
+        assertTrue(viewModel.offline.value)
+    }
+
+    @Test
     fun `item click emits navigation event`() = runTest(testDispatcher) {
         fakeRepository.itemsResult = NetworkResult.Success(sampleItems)
         val viewModel = createViewModel()

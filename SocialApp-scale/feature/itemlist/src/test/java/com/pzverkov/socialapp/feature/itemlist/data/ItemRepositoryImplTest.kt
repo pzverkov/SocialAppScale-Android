@@ -5,9 +5,12 @@ import com.pzverkov.socialapp.core.domain.NetworkResult
 import com.pzverkov.socialapp.feature.itemlist.data.dto.ItemDto
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.IOException
 import java.net.SocketTimeoutException
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -20,10 +23,13 @@ class ItemRepositoryImplTest {
     private lateinit var fakeApi: FakeSocialAppApi
     private lateinit var repository: ItemRepositoryImpl
 
+    @get:Rule
+    val folder = TemporaryFolder()
+
     @Before
     fun setup() {
         fakeApi = FakeSocialAppApi()
-        repository = ItemRepositoryImpl(fakeApi)
+        repository = newProcess()
     }
 
     @Test
@@ -165,6 +171,71 @@ class ItemRepositoryImplTest {
             assertEquals(error.toString(), 1, fakeApi.calls)
         }
     }
+
+    @Test
+    fun `a new process serves the saved list when the network is gone`() = runTest {
+        fakeApi.itemsResponse = listOf(sampleDto(1), sampleDto(2))
+        repository.getItems()
+
+        fakeApi.shouldThrow = IOException("airplane mode")
+        val result = newProcess().getItems() as NetworkResult.Success
+
+        assertEquals(listOf(1, 2), result.data.map { it.id })
+        assertTrue(result.offline)
+    }
+
+    @Test
+    fun `saved data does not stop the next call from trying the network`() = runTest {
+        fakeApi.itemsResponse = listOf(sampleDto(1))
+        repository.getItems()
+        val restarted = newProcess()
+        fakeApi.shouldThrow = IOException("airplane mode")
+        restarted.getItems()
+
+        fakeApi.shouldThrow = null
+        fakeApi.itemsResponse = listOf(sampleDto(1), sampleDto(2))
+        val result = restarted.getItems() as NetworkResult.Success
+
+        assertEquals(2, result.data.size)
+        assertFalse(result.offline)
+    }
+
+    @Test
+    fun `a server error serves the saved list and a client error does not`() = runTest {
+        fakeApi.itemsResponse = listOf(sampleDto(1))
+        repository.getItems()
+
+        fakeApi.shouldThrow = httpError(500)
+        assertTrue(newProcess().getItems() is NetworkResult.Success)
+
+        fakeApi.shouldThrow = httpError(404)
+        assertTrue(newProcess().getItems() is NetworkResult.Error)
+        assertTrue(newProcess().getItem(1) is NetworkResult.Error)
+    }
+
+    @Test
+    fun `an item opens offline from the saved list`() = runTest {
+        fakeApi.itemsResponse = listOf(sampleDto(1), sampleDto(2))
+        repository.getItems()
+
+        fakeApi.shouldThrow = IOException("airplane mode")
+        val result = newProcess().getItem(2) as NetworkResult.Success
+
+        assertEquals("Item 2", result.data.title)
+        assertTrue(result.offline)
+    }
+
+    @Test
+    fun `a damaged cache file reports the network error`() = runTest {
+        folder.root.resolve("items.json").writeText("{not json")
+        fakeApi.shouldThrow = IOException("airplane mode")
+
+        val result = repository.getItems()
+
+        assertEquals(ErrorType.NETWORK, (result as NetworkResult.Error).type)
+    }
+
+    private fun newProcess() = ItemRepositoryImpl(fakeApi, ItemDiskCache(folder.root))
 
     private fun httpError(code: Int) =
         HttpException(Response.error<ItemDto>(code, "".toResponseBody()))
