@@ -1,5 +1,6 @@
 package com.pzverkov.socialapp.feature.itemlist.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.pzverkov.socialapp.core.domain.NetworkResult
 import com.pzverkov.socialapp.core.sharing.InstallationIdProvider
@@ -43,11 +44,12 @@ class ItemListViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): ItemListViewModel {
+    private fun createViewModel(savedState: SavedStateHandle = SavedStateHandle()): ItemListViewModel {
         return ItemListViewModel(
             itemRepository = fakeRepository,
             favoriteRepository = fakeFavoriteRepository,
             shareLinkBuilder = ShareLinkBuilder(fakeIdProvider),
+            savedState = savedState,
         )
     }
 
@@ -250,6 +252,23 @@ class ItemListViewModelTest {
             assertTrue(event is ItemListEvent.ShareItem)
             assertTrue((event as ItemListEvent.ShareItem).text.contains("socialapp://"))
         }
+    }
+
+    @Test
+    fun `a recreated screen keeps search, filter and grid layout`() = runTest(testDispatcher) {
+        fakeRepository.itemsResult = NetworkResult.Success(sampleItems)
+        val savedState = SavedStateHandle()
+        createViewModel(savedState).apply {
+            onSearchQueryChanged("Camera")
+            onFilterChanged(ItemFilter.FAVORITES)
+            toggleGridColumns()
+        }
+
+        val restored = createViewModel(savedState)
+
+        assertEquals("Camera", restored.searchQuery.value)
+        assertEquals(ItemFilter.FAVORITES, restored.activeFilter.value)
+        assertEquals(1, restored.gridColumns.value)
     }
 
     companion object {
