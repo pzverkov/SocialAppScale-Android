@@ -1,9 +1,9 @@
 name: CodeQL
 
-# Static analysis for the Kotlin and Java sources. Runs on every pull request and push to main
-# (Scorecard's SAST check samples recent commits) but is not part of the required gate, so a slow
-# or flaky analysis never blocks a merge. SocialApp-scale is a superset of the basic variant's
-# code patterns, so it is the one analyzed.
+# Static analysis for the Kotlin and Java sources. Runs on every pull request and push to main,
+# and the main branch ruleset requires it, so keep it free of path filters: a skipped run would
+# leave a pull request waiting. SocialApp-scale is a superset of the basic variant's code
+# patterns, so it is the one analyzed.
 on:
   push:
     branches: [main]
