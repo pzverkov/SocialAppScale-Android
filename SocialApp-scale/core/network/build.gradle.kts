@@ -8,7 +8,7 @@ android {
     namespace = "com.pzverkov.socialapp.core.network"
     buildFeatures {
         // BuildConfig.DEBUG gates the HTTP logging interceptor level; BuildConfig.BASE_URL
-        // points debug at the local mock server and release at the production host.
+        // points debug at the local mock server and release at a placeholder host.
         buildConfig = true
     }
     defaultConfig {
@@ -16,7 +16,7 @@ android {
     }
     buildTypes {
         release {
-            buildConfigField("String", "BASE_URL", "\"https://socialapp.app\"")
+            buildConfigField("String", "BASE_URL", "\"https://api.socialapp.example\"")
         }
     }
 }
