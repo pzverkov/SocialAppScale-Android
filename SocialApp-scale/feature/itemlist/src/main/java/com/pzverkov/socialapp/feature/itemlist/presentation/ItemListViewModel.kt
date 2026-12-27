@@ -1,7 +1,10 @@
 package com.pzverkov.socialapp.feature.itemlist.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.pzverkov.socialapp.core.domain.NetworkResult
 import com.pzverkov.socialapp.core.sharing.ShareLinkBuilder
 import com.pzverkov.socialapp.core.store.Store
@@ -10,27 +13,28 @@ import com.pzverkov.socialapp.core.domain.FavoriteRepository
 import com.pzverkov.socialapp.core.model.Item
 import com.pzverkov.socialapp.core.domain.ItemRepository
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 
 @OptIn(FlowPreview::class)
-@Inject
-@ViewModelKey(ItemListViewModel::class)
-@ContributesIntoMap(AppScope::class)
+@AssistedInject
 class ItemListViewModel(
     private val itemRepository: ItemRepository,
     private val favoriteRepository: FavoriteRepository,
     private val shareLinkBuilder: ShareLinkBuilder,
     storeInterceptors: Set<@JvmSuppressWildcards StoreInterceptor> = emptySet(),
+    @Assisted private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
     private val store = Store<ItemListState, ItemListEvent>(
@@ -42,14 +46,10 @@ class ItemListViewModel(
     val events: SharedFlow<ItemListEvent> = store.events
 
     private val loadedItems = MutableStateFlow<List<Item>>(emptyList())
-    private val _searchQuery = MutableStateFlow("")
-    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
-
-    private val _gridColumns = MutableStateFlow(2)
-    val gridColumns: StateFlow<Int> = _gridColumns.asStateFlow()
-
-    private val _activeFilter = MutableStateFlow(ItemFilter.ALL)
-    val activeFilter: StateFlow<ItemFilter> = _activeFilter.asStateFlow()
+    // Saved state, so the screen comes back as the user left it after the system kills the process.
+    val searchQuery: StateFlow<String> = savedState.getStateFlow(QUERY, "")
+    val gridColumns: StateFlow<Int> = savedState.getStateFlow(COLUMNS, 2)
+    val activeFilter: StateFlow<ItemFilter> = savedState.getStateFlow(FILTER, ItemFilter.ALL)
 
     init {
         loadItems()
@@ -80,8 +80,8 @@ class ItemListViewModel(
                 favoriteRepository.observeFavoriteIds(),
                 // Debounce only typed input; the initial empty query and clears pass through at
                 // once so the list renders immediately instead of flashing Loading for 300ms.
-                _searchQuery.debounce { query -> if (query.isEmpty()) 0L else 300L },
-                _activeFilter,
+                searchQuery.debounce { query -> if (query.isEmpty()) 0L else 300L },
+                activeFilter,
             ) { items, favoriteIds, query, filter ->
                 ItemsCombined(items, favoriteIds, query, filter)
             }.collect { (items, favoriteIds, query, filter) ->
@@ -114,15 +114,15 @@ class ItemListViewModel(
     }
 
     fun onSearchQueryChanged(query: String) {
-        _searchQuery.value = query
+        savedState[QUERY] = query
     }
 
     fun onFilterChanged(filter: ItemFilter) {
-        _activeFilter.value = filter
+        savedState[FILTER] = filter
     }
 
     fun toggleGridColumns() {
-        _gridColumns.value = if (_gridColumns.value == 2) 1 else 2
+        savedState[COLUMNS] = if (gridColumns.value == 2) 1 else 2
     }
 
     fun onItemClicked(itemId: Int) {
@@ -138,6 +138,21 @@ class ItemListViewModel(
         viewModelScope.launch {
             favoriteRepository.toggleFavorite(itemId)
         }
+    }
+
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(ItemListViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    fun interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): ItemListViewModel = create(extras.createSavedStateHandle())
+
+        fun create(@Assisted savedState: SavedStateHandle): ItemListViewModel
+    }
+
+    private companion object {
+        const val QUERY = "query"
+        const val COLUMNS = "columns"
+        const val FILTER = "filter"
     }
 }
 
