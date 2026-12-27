@@ -73,7 +73,7 @@ fun SocialAppNavHost() {
             arguments = listOf(navArgument("itemId") { type = NavType.IntType }),
             deepLinks = listOf(
                 navDeepLink { uriPattern = "socialapp://item/{itemId}" },
-                navDeepLink { uriPattern = "https://socialapp.app/item/{itemId}" },
+                navDeepLink { uriPattern = "https://socialapp.example/item/{itemId}" },
             ),
         ) {
             ItemDetailScreen(

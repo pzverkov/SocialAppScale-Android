@@ -58,7 +58,7 @@ Each `:feature:*` depends on the `:core:*` modules it uses and exposes its publi
 
 ## Engineering decisions
 
-**Deep links resolve to content, not the home screen.** A custom scheme `socialapp://item/{id}` and verified App Links on `https://socialapp.app/item/{id}` both land on the item. Shared links carry an 8-character installation id (`?ref=`) so sharing is attributable without collecting PII. App Links need an `assetlinks.json` on the domain in production; the custom scheme works at install time.
+**Deep links resolve to content, not the home screen.** A custom scheme `socialapp://item/{id}` and verified App Links on `https://socialapp.example/item/{id}` both land on the item. Shared links carry an 8-character installation id (`?ref=`) so sharing is attributable without collecting PII. App Links need an `assetlinks.json` on the domain in production; the custom scheme works at install time.
 
 **Hilt owns the object graph; tests swap bindings, not internals.** A view model never learns it is under test - the fake repository arrives through the binding the real one would.
 

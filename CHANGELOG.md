@@ -4,6 +4,9 @@ All notable changes are listed here, newest first. The format follows Keep a Cha
 
 ## [Unreleased]
 
+### Security
+- Release builds and `https` item links use `socialapp.example`, a reserved name. The earlier placeholder, `socialapp.app`, is a domain that anyone can register.
+
 ### Changed
 - A read that loses its connection or gets a 502, 503 or 504 retries once after a short random delay. Timeouts and 4xx responses fail straight away.
 - SocialApp-basic moves to Retrofit 3.0.0 and OkHttp 5.5.1.

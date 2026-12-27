@@ -152,7 +152,7 @@ Other targeted fixes: `drawBehind` for gradient overlays (avoids a separate draw
 
 For a marketplace, organic sharing is a primary growth channel. A shared link should land the receiver directly on the item, not on the home screen. Share links include an 8-character installation ID (truncated UUID, persisted in SharedPreferences): `socialapp://item/1?ref=a3b2c1d0`. The `ref` parameter enables share attribution without collecting PII.
 
-The app registers both `socialapp://` (custom scheme, works immediately) and `https://socialapp.app/` (App Links, requires `assetlinks.json` hosted on the domain in production). Navigation Compose handles deeplink parsing via `navDeepLink` on the route definition.
+The app registers both `socialapp://` (custom scheme, works immediately) and `https://socialapp.example/` (App Links, requires `assetlinks.json` hosted on the domain in production). Navigation Compose handles deeplink parsing via `navDeepLink` on the route definition.
 
 ## Quality Gates
 
