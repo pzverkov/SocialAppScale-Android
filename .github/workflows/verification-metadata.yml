@@ -1,0 +1,65 @@
+name: Regenerate dependency checksums
+
+# Run by hand on a Dependabot Gradle branch:
+#   gh workflow run verification-metadata.yml --ref <dependabot branch>
+# Running on the branch keeps its caches away from main. The build runs newly released code, so the
+# job that builds cannot write to the repository and the job that pushes runs no project code.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    if: startsWith(github.ref, 'refs/heads/dependabot/gradle/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Regenerate both variants
+        # A build failure still leaves the checksums Gradle resolved; the PR checks report the failure.
+        run: |
+          for variant in SocialApp-basic SocialApp-scale; do
+            scripts/update-verification-metadata.sh "$variant" || echo "::warning::$variant build failed"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verification-metadata
+          path: SocialApp-*/gradle/verification-metadata.xml
+          if-no-files-found: error
+
+  push:
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verification-metadata
+          path: ${{ runner.temp }}/metadata
+      - name: Commit and push the checksum files
+        run: |
+          for variant in SocialApp-basic SocialApp-scale; do
+            cp "$RUNNER_TEMP/metadata/$variant/gradle/verification-metadata.xml" "$variant/gradle/"
+          done
+          if git diff --quiet; then
+            echo "Checksums already match." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'regenerate dependency checksums'
+          git push origin "HEAD:$GITHUB_REF"
+          echo "Pushed. Close and reopen the pull request to run its checks." >> "$GITHUB_STEP_SUMMARY"

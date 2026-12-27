@@ -48,7 +48,7 @@ Each variant pins the SHA-256 of every dependency in `gradle/verification-metada
 scripts/update-verification-metadata.sh SocialApp-scale    # or SocialApp-basic
 ```
 
-Review the diff: only the bumped components should change. A Dependabot PR that fails with "Dependency verification failed" needs this step before it can merge.
+Review the diff: only the bumped components should change. A Dependabot PR that fails with "Dependency verification failed" needs this step before it can merge. To run it on GitHub, start `gh workflow run verification-metadata.yml --ref <dependabot branch>`, then close and reopen the PR so its checks run.
 
 ## Conventions
 
