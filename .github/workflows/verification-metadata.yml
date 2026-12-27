@@ -62,4 +62,4 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -am 'regenerate dependency checksums'
           git push origin "HEAD:$GITHUB_REF"
-          echo "Pushed. Close and reopen the pull request to run its checks." >> "$GITHUB_STEP_SUMMARY"
+          echo "Pushed. To run the checks: gh pr checkout <number>, git commit --amend --no-edit, git push --force-with-lease." >> "$GITHUB_STEP_SUMMARY"
