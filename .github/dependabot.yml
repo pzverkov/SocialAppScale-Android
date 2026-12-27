@@ -27,6 +27,13 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-patch']
+      # Remove once CodeQL and Hilt support Kotlin 2.5. Coil 3.7 needs it.
+      - dependency-name: 'org.jetbrains.kotlin:*'
+        update-types: ['version-update:semver-minor']
+      - dependency-name: 'org.jetbrains.kotlin.*'
+        update-types: ['version-update:semver-minor']
+      - dependency-name: 'io.coil-kt.coil3*'
+        update-types: ['version-update:semver-minor']
     groups:
       androidx:
         patterns: ['androidx.*']
@@ -47,6 +54,11 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-patch']
+      # Remove once CodeQL and Hilt support Kotlin 2.5.
+      - dependency-name: 'org.jetbrains.kotlin:*'
+        update-types: ['version-update:semver-minor']
+      - dependency-name: 'org.jetbrains.kotlin.*'
+        update-types: ['version-update:semver-minor']
     groups:
       androidx:
         patterns: ['androidx.*']
