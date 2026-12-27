@@ -2,6 +2,32 @@
 
 All notable changes are listed here, newest first. The format follows Keep a Changelog and versions follow semantic versioning. The tag, the release title, and `versionName` in `SocialApp-scale/app/build.gradle.kts` always match.
 
+## [1.1.0] - 2026-12-27
+
+The list screen keeps your place when Android kills the app, favorites survive quick double taps and no network call hangs longer than 30 seconds. Nothing to act on.
+
+### Added
+- Search text, filter and grid layout survive process death.
+- A scaling guide for 1M, 5M and 10M+ users (SocialApp-scale/docs/SCALING.md).
+- The Room version 1 schema in both variants, the base for future migration tests.
+
+### Fixed
+- Two quick taps on a favorite no longer add it twice.
+- Each HTTP call now ends after 30 seconds.
+
+### Security
+- guava 33.8.0 in SocialApp-scale replaces 32.0.0 (GHSA-xxph-c9ww-hj94).
+- GitHub now receives the dependencies that ship in each APK, so Dependabot alerts cover transitive ones.
+
+### Changed
+- AGP 9.5.3 and compile SDK 37.2 in both variants. targetSdk stays 36 and JDK 17 stays the baseline.
+- Kotlin 2.4.21, Compose BOM 2026.12, navigation 2.10.2 and Hilt 2.61. SocialApp-scale also moves to Metro 1.6.1.
+- core-ktx 1.20.0 and Roborazzi 1.82.0.
+- Dependabot opens at most two Gradle PRs a month and skips patch releases.
+
+### Known limits
+- Kotlin 2.5 and Coil 3.7 wait until CodeQL and Hilt support Kotlin 2.5.
+
 ## [1.0.1] - 2026-12-06
 
 Dependency refresh, nothing to act on. The app behaves as in 1.0.0; the build moves to Gradle 9.9.2 and newer test and library versions.
@@ -32,5 +58,6 @@ First tagged release of the `SocialApp-scale` variant. It is a reference app, so
 - Cleartext HTTP to the local mock server is enabled for development (see SECURITY.md).
 - The release APK is unsigned. Verify it with `gh attestation verify <apk> --repo pzverkov/SocialAppScale-Android`.
 
+[1.1.0]: https://github.com/pzverkov/SocialAppScale-Android/releases/tag/v1.1.0
 [1.0.1]: https://github.com/pzverkov/SocialAppScale-Android/releases/tag/v1.0.1
 [1.0.0]: https://github.com/pzverkov/SocialAppScale-Android/releases/tag/v1.0.0
