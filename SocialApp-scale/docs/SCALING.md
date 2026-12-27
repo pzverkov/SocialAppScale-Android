@@ -9,7 +9,7 @@ How a team would take SocialApp-scale from a reference app to a product with 1M,
 | Area | Today | Why it matters at scale |
 |---|---|---|
 | Item list | `SocialAppApi.getItems()` returns the whole catalog | Payload, memory and backend cost grow with the catalog |
-| Cache | In-memory list in `ItemRepositoryImpl` | Every cold start hits the backend; no offline use |
+| Cache | In-memory list in `ItemRepositoryImpl`, plus the last good list as a JSON file for when the backend does not answer | Every cold start still waits on the backend; the file holds one whole list and cannot page |
 | Network | One OkHttp client with timeouts; reads retry once after a connection failure or a 502, 503 or 504 | No HTTP cache |
 | Screen state | Query, filter and grid layout survive process death | Detail screen state still reloads |
 | Local data | Room, favorites only, on one device | Favorites do not follow the user |
@@ -63,7 +63,7 @@ What breaks first: you cannot tell what is broken. One bad release reaches every
 
 - Staged rollout at 1, 5, 20, 50, 100 percent with a written halt rule at each step.
 - Cursor pagination in the contract and Paging 3 in the list.
-- Room as the source of truth for items, refreshed in the background (show cached data first, then refresh).
+- Room as the source of truth for items in place of the JSON file, refreshed in the background (show cached data first, then refresh).
 - Grow the single read retry into backoff with a retry budget. Keep writes out until they carry an idempotency key.
 
 Done when: a killed process restores the search, airplane mode shows the last list, a bad release halts at 5% and a flag disables the new feature without a release.
@@ -103,7 +103,7 @@ Reserve a fixed share of each cycle (suggested: 20%) for this work. Attach each 
 | Migration | Ride along with | Steps | Done when |
 |---|---|---|---|
 | Pagination | Next list or search feature | New `/v1` paged endpoint, Paging source behind a flag, ramp, remove `getItems()` | No full-catalog fetch in production |
-| Offline-first | Favorites or detail work | Item table, repository reads Room and refreshes, ramp, remove in-memory cache | Airplane-mode test passes in CI |
+| Offline-first | Favorites or detail work | Item table, repository reads Room and refreshes, ramp, remove the in-memory and file caches | Airplane-mode test passes in CI |
 | Observability | First store release | SDK behind `CrashReporter`, mapping upload, dashboards, alerts | A forced crash shows up with its breadcrumbs |
 | Favorites sync | Accounts | Add sync fields with a Room migration test, sync behind a flag | Reinstall restores favorites |
 | Module split | A feature owned by a second team | Extract `:api`, move callers, hide `:impl` | The build rule rejects a dependency on another `:impl` |

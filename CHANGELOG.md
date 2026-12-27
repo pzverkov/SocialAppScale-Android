@@ -4,6 +4,9 @@ All notable changes are listed here, newest first. The format follows Keep a Cha
 
 ## [Unreleased]
 
+### Added
+- SocialApp-scale keeps the last good item list. When the network or the server fails, the list, favorites and item screens show it with a notice.
+
 ### Security
 - Release builds and `https` item links use `socialapp.example`, a reserved name. The earlier placeholder, `socialapp.app`, is a domain that anyone can register.
 

@@ -78,6 +78,15 @@ class ItemDetailViewModelTest {
     }
 
     @Test
+    fun `an item served from saved data is marked`() = runTest(testDispatcher) {
+        fakeRepository.itemsResult = NetworkResult.Success(sampleItems, offline = true)
+        val viewModel = createViewModel(itemId = 1)
+        advanceUntilIdle()
+
+        assertTrue((viewModel.state.value as ItemDetailState.Loaded).offline)
+    }
+
+    @Test
     fun `item not found results in error state`() = runTest(testDispatcher) {
         fakeRepository.itemsResult = NetworkResult.Success(emptyList())
         fakeRepository.itemResult = NetworkResult.Error(com.pzverkov.socialapp.core.model.ErrorType.UNKNOWN)
