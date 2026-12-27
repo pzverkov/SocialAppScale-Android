@@ -9,6 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
+import java.net.SocketTimeoutException
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.HttpException
+import retrofit2.Response
 import kotlin.coroutines.cancellation.CancellationException
 
 class ItemRepositoryImplTest {
@@ -118,6 +122,53 @@ class ItemRepositoryImplTest {
         repository.getItem(1)
     }
 
+    @Test
+    fun `a read retries once after a connection failure`() = runTest {
+        fakeApi.failures += IOException("connection reset")
+        fakeApi.itemsResponse = listOf(sampleDto(1))
+
+        val result = repository.getItems()
+
+        assertTrue(result is NetworkResult.Success)
+        assertEquals(2, fakeApi.calls)
+    }
+
+    @Test
+    fun `a read gives up after the second failure`() = runTest {
+        fakeApi.shouldThrow = IOException("No connection")
+
+        val result = repository.getItem(1)
+
+        assertEquals(ErrorType.NETWORK, (result as NetworkResult.Error).type)
+        assertEquals(2, fakeApi.calls)
+    }
+
+    @Test
+    fun `a read retries a gateway error`() = runTest {
+        fakeApi.failures += httpError(503)
+        fakeApi.singleItemResponse = sampleDto(5)
+
+        val result = repository.getItem(5)
+
+        assertTrue(result is NetworkResult.Success)
+        assertEquals(2, fakeApi.calls)
+    }
+
+    @Test
+    fun `a read does not retry a timeout or a client error`() = runTest {
+        for (error in listOf(SocketTimeoutException("slow"), httpError(404))) {
+            fakeApi.calls = 0
+            fakeApi.shouldThrow = error
+
+            repository.getItem(1)
+
+            assertEquals(error.toString(), 1, fakeApi.calls)
+        }
+    }
+
+    private fun httpError(code: Int) =
+        HttpException(Response.error<ItemDto>(code, "".toResponseBody()))
+
     private fun sampleDto(id: Int) = ItemDto(
         id = id,
         title = "Item $id",
@@ -132,14 +183,22 @@ private class FakeSocialAppApi : SocialAppApi {
     var itemsResponse: List<ItemDto> = emptyList()
     var singleItemResponse: ItemDto? = null
     var shouldThrow: Exception? = null
+    val failures = ArrayDeque<Exception>()
+    var calls = 0
+
+    private fun attempt() {
+        calls++
+        failures.removeFirstOrNull()?.let { throw it }
+        shouldThrow?.let { throw it }
+    }
 
     override suspend fun getItems(): List<ItemDto> {
-        shouldThrow?.let { throw it }
+        attempt()
         return itemsResponse
     }
 
     override suspend fun getItem(id: Int): ItemDto {
-        shouldThrow?.let { throw it }
+        attempt()
         return singleItemResponse ?: itemsResponse.first { it.id == id }
     }
 }

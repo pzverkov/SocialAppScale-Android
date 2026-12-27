@@ -2,6 +2,12 @@
 
 All notable changes are listed here, newest first. The format follows Keep a Changelog and versions follow semantic versioning. The tag, the release title, and `versionName` in `SocialApp-scale/app/build.gradle.kts` always match.
 
+## [Unreleased]
+
+### Changed
+- A read that loses its connection or gets a 502, 503 or 504 retries once after a short random delay. Timeouts and 4xx responses fail straight away.
+- SocialApp-basic moves to Retrofit 3.0.0 and OkHttp 5.5.1.
+
 ## [1.1.0] - 2026-12-27
 
 The list screen keeps your place when Android kills the app, favorites survive quick double taps and no network call hangs longer than 30 seconds. Nothing to act on.
@@ -58,6 +64,7 @@ First tagged release of the `SocialApp-scale` variant. It is a reference app, so
 - Cleartext HTTP to the local mock server is enabled for development (see SECURITY.md).
 - The release APK is unsigned. Verify it with `gh attestation verify <apk> --repo pzverkov/SocialAppScale-Android`.
 
+[Unreleased]: https://github.com/pzverkov/SocialAppScale-Android/compare/v1.1.0...HEAD
 [1.1.0]: https://github.com/pzverkov/SocialAppScale-Android/releases/tag/v1.1.0
 [1.0.1]: https://github.com/pzverkov/SocialAppScale-Android/releases/tag/v1.0.1
 [1.0.0]: https://github.com/pzverkov/SocialAppScale-Android/releases/tag/v1.0.0
