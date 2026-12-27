@@ -1,6 +1,4 @@
-# Gradle updates are grouped by version family, not as one batch. Each family moves in lockstep
-# (compileSdk with AGP and AndroidX, Metro with Kotlin and KSP, Hilt with its compiler), so a
-# red family must not block the others from landing.
+# Gradle updates arrive as two groups: the toolchain that moves in lockstep and everything else.
 # Patch releases are ignored (x.y.z to x.y.z+1): they churn and carry nothing we need.
 # Security updates arrive as their own PRs and are not affected by these rules.
 # A new release waits 7 days before it gets a PR.
@@ -19,7 +17,10 @@ updates:
       actions:
         patterns: ['*']
   - package-ecosystem: gradle
-    directory: /SocialApp-scale
+    # One entry for both variants, so a bump arrives once instead of once per variant.
+    directories:
+      - /SocialApp-basic
+      - /SocialApp-scale
     schedule:
       interval: monthly
     cooldown:
@@ -35,38 +36,17 @@ updates:
       - dependency-name: 'io.coil-kt.coil3*'
         update-types: ['version-update:semver-minor']
     groups:
-      androidx:
-        patterns: ['androidx.*']
-      di:
-        patterns: ['dev.zacsweers.metro*', 'com.google.dagger*']
-      kotlin:
-        patterns: ['org.jetbrains.kotlin*', 'org.jetbrains.kotlinx*', 'com.google.devtools.ksp*']
-      android-gradle-plugin:
-        patterns: ['com.android*']
-      other:
-        patterns: ['*']
-  - package-ecosystem: gradle
-    directory: /SocialApp-basic
-    schedule:
-      interval: monthly
-    cooldown:
-      default-days: 7
-    ignore:
-      - dependency-name: '*'
-        update-types: ['version-update:semver-patch']
-      # Remove once CodeQL and Hilt support Kotlin 2.5.
-      - dependency-name: 'org.jetbrains.kotlin:*'
-        update-types: ['version-update:semver-minor']
-      - dependency-name: 'org.jetbrains.kotlin.*'
-        update-types: ['version-update:semver-minor']
-    groups:
-      androidx:
-        patterns: ['androidx.*']
-      di:
-        patterns: ['dev.zacsweers.metro*', 'com.google.dagger*']
-      kotlin:
-        patterns: ['org.jetbrains.kotlin*', 'org.jetbrains.kotlinx*', 'com.google.devtools.ksp*']
-      android-gradle-plugin:
-        patterns: ['com.android*']
-      other:
+      # Everything that moves in lockstep with the compiler or compile SDK. The first match wins.
+      toolchain:
+        patterns:
+          - 'com.android*'
+          - 'org.jetbrains.kotlin:*'
+          - 'org.jetbrains.kotlin.*'
+          - 'com.google.devtools.ksp*'
+          - 'com.google.dagger*'
+          - 'dev.zacsweers.metro*'
+          - 'androidx.compose*'
+          - 'androidx.navigation*'
+          - 'androidx.hilt*'
+      libraries:
         patterns: ['*']
