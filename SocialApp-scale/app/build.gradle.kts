@@ -73,8 +73,8 @@ android {
 
     defaultConfig {
         applicationId = "com.pzverkov.socialapp"
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "com.pzverkov.socialapp.MetroTestRunner"
     }
