@@ -4,11 +4,15 @@ All notable changes are listed here, newest first. The format follows Keep a Cha
 
 ## [Unreleased]
 
-### Added
-- SocialApp-scale keeps the last good item list. When the network or the server fails, the list, favorites and item screens show it with a notice.
+## [1.2.0] - 2026-12-30
+
+Release builds no longer call a domain that anyone can register, so replace 1.1.0 and earlier. The scale app also shows the last saved items when the backend does not answer. `https://socialapp.app/item/...` links no longer open the app; shared `socialapp://` links keep working.
 
 ### Security
 - Release builds and `https` item links use `socialapp.example`, a reserved name. The earlier placeholder, `socialapp.app`, is a domain that anyone can register.
+
+### Added
+- SocialApp-scale keeps the last good item list. When the network or the server fails, the list, favorites and item screens show it with a notice.
 
 ### Changed
 - A read that loses its connection or gets a 502, 503 or 504 retries once after a short random delay. Timeouts and 4xx responses fail straight away.
@@ -70,7 +74,8 @@ First tagged release of the `SocialApp-scale` variant. It is a reference app, so
 - Cleartext HTTP to the local mock server is enabled for development (see SECURITY.md).
 - The release APK is unsigned. Verify it with `gh attestation verify <apk> --repo pzverkov/SocialAppScale-Android`.
 
-[Unreleased]: https://github.com/pzverkov/SocialAppScale-Android/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/pzverkov/SocialAppScale-Android/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/pzverkov/SocialAppScale-Android/releases/tag/v1.2.0
 [1.1.0]: https://github.com/pzverkov/SocialAppScale-Android/releases/tag/v1.1.0
 [1.0.1]: https://github.com/pzverkov/SocialAppScale-Android/releases/tag/v1.0.1
 [1.0.0]: https://github.com/pzverkov/SocialAppScale-Android/releases/tag/v1.0.0
